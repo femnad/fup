@@ -64,6 +64,11 @@ Environment={{$key}}={{$value}}
 [Install]
 WantedBy={{ if .Unit.WantedBy }}{{ .Unit.WantedBy }}{{ else }}{{ "default" }}{{ end }}.target
 `
+	targetTmpl = `[Unit]
+Description={{ .Unit.Desc }}
+BindsTo={{ .Unit.BindsTo }}
+Wants={{ .Unit.Wants }}
+After={{ .Unit.After }}`
 	timerTmpl = `[Unit]
 Description={{ .Timer.Desc }}
 
@@ -217,7 +222,7 @@ func persistUnit(s entity.Service) (restart bool, err error) {
 		return restart, fmt.Errorf("error looking up executable for service %s: %v", name, err)
 	}
 
-	if !common.IsExecutableFile(info) {
+	if s.Type != "target" && !common.IsExecutableFile(info) {
 		return restart, fmt.Errorf("executable %s for service %s does not point to an executable file", exec, name)
 	}
 
@@ -261,6 +266,22 @@ func persistUnit(s entity.Service) (restart bool, err error) {
 	return
 }
 
+func persistTargetTmpl(s entity.Service) (string, error) {
+	buf := bytes.Buffer{}
+
+	tt, err := template.New("target").Parse(targetTmpl)
+	if err != nil {
+		return "", fmt.Errorf("error creating template: %v", err)
+	}
+
+	err = tt.Execute(&buf, s)
+	if err != nil {
+		return "", fmt.Errorf("error applying target template: %v", err)
+	}
+
+	return buf.String(), nil
+}
+
 func maybePersistTimer(s entity.Service) (bool, error) {
 	if s.Timer == nil {
 		return false, nil
@@ -281,9 +302,24 @@ func reload(s entity.Service, unitType string) error {
 	return runSystemctlCmd(c, s)
 }
 
+func persistTarget(s entity.Service) error {
+	out, err := persistTargetTmpl(s)
+	if err != nil {
+		return err
+	}
+
+	p := getUnitFilePath(s, "target")
+	_, err = writeUnitFile(p, out)
+	return err
+}
+
 func persist(s entity.Service) error {
 	if s.DontTemplate {
 		return nil
+	}
+
+	if s.Type == "target" {
+		return persistTarget(s)
 	}
 
 	restartService, err := persistUnit(s)
@@ -406,7 +442,7 @@ func shouldEnsureState(s entity.Service) bool {
 }
 
 func enable(s entity.Service) error {
-	if s.DontEnable || s.Stop {
+	if s.DontEnable || s.Stop || s.Type == "target" {
 		return nil
 	}
 

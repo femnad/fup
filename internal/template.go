@@ -94,7 +94,7 @@ func iterMap(items ...string) (map[string]string, error) {
 	return mapping, nil
 }
 
-func prepend(base, prefix string) (string, error) {
+func prepend(prefix, base string) (string, error) {
 	return fmt.Sprintf("%s%s", prefix, base), nil
 }
 

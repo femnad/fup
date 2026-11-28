@@ -3,12 +3,14 @@ package entity
 type Unit struct {
 	After       string            `yaml:"after"`
 	Before      string            `yaml:"before"`
+	BindsTo     string            `yaml:"binds_to"`
 	Desc        string            `yaml:"desc"`
 	Environment map[string]string `yaml:"env"`
 	Exec        string            `yaml:"exec"`
 	Options     map[string]string `yaml:"options"`
 	Type        string            `yaml:"type"`
 	WantedBy    string            `yaml:"wanted_by"`
+	Wants       string            `yaml:"wants"`
 }
 
 type Timer struct {
