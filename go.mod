@@ -1,6 +1,6 @@
 module github.com/femnad/fup
 
-go 1.25.0
+go 1.27.4
 
 require (
 	github.com/alexflint/go-arg v1.6.0
