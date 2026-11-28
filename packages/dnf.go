@@ -8,6 +8,10 @@ import (
 	"github.com/femnad/fup/internal"
 )
 
+const (
+	baseInstallCmd = "dnf install --skip-unavailable -qy"
+)
+
 type Dnf struct {
 }
 
@@ -53,7 +57,7 @@ func (Dnf) RemoteInstall(pkgs []entity.RemotePackage) error {
 	}
 
 	if len(regularUrls) > 0 {
-		cmd := fmt.Sprintf("dnf install -qy %s", strings.Join(regularUrls, " "))
+		cmd := fmt.Sprintf("%s %s", baseInstallCmd, strings.Join(regularUrls, " "))
 		err := internal.MaybeRunWithSudo(cmd)
 		if err != nil {
 			return err
@@ -61,7 +65,7 @@ func (Dnf) RemoteInstall(pkgs []entity.RemotePackage) error {
 	}
 
 	if len(skipScriptUrls) > 0 {
-		cmd := fmt.Sprintf("dnf install -qy --setopt=tsflags=noscripts %s", strings.Join(skipScriptUrls, " "))
+		cmd := fmt.Sprintf("%s --setopt=tsflags=noscripts %s", baseInstallCmd, strings.Join(skipScriptUrls, " "))
 		err := internal.MaybeRunWithSudo(cmd)
 		if err != nil {
 			return err
