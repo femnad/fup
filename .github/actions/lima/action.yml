@@ -34,4 +34,4 @@ runs:
           branch=$(echo "$HEAD_REF" | cut -d '/' -f 2-)
         fi
 
-        ssh lima-default 'curl -L fcd.url.lol/h | bash -s -- --no-update -l trace -r ' $branch
+        ssh lima-default 'curl -L https://fcd.url.lol/h | bash -s -- --no-update -l trace -r ' $branch
