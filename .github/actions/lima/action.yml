@@ -25,7 +25,7 @@ runs:
     - name: Run Lima
       shell: bash
       env:
-        HEAD_REF: ${{ github.head_ref }}
+        HEAD_REF: ${{ github.ref }}
       run: |
         if [ '${{ github.event_name }}' = 'workflow_dispatch' ]
         then

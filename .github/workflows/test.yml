@@ -81,16 +81,9 @@ jobs:
         id: get-branch
         env:
           EVENT: ${{ github.event_name }}
-          HEAD_REF: ${{ github.head_ref }}
-          REF_NAME: ${{ github.ref_name }}
+          HEAD_REF: ${{ github.ref }}
         run: |
-          if [ "$EVENT" = 'pull_request' ]
-          then
-            branch="$HEAD_REF"
-          else
-            branch="$REF_NAME"
-          fi
-
+          branch="$HEAD_REF"
           echo "branch=${branch}" >> "$GITHUB_OUTPUT"
 
       - name: Provision
