@@ -20,7 +20,7 @@ runs:
 
     - name: Setup Lima
       shell: bash
-      run: limactl start --plain --name=default --cpus=2 --memory=2 template://${{ inputs.template }}
+      run: limactl start --plain --name=default --cpus=2 --memory=2 template:${{ inputs.template }}
 
     - name: Run Lima
       shell: bash
