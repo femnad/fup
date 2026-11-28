@@ -17,7 +17,7 @@ jobs:
     name: Run unit and integration tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Run Go tests
         run: go test ./... -tags=unit
@@ -38,7 +38,7 @@ jobs:
       image: femnad/fup:${{ matrix.image }}-ci
 
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup container
         run: |
@@ -67,7 +67,7 @@ jobs:
       image: femnad/fup:${{ matrix.image }}-ci
 
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup container
         run: |
