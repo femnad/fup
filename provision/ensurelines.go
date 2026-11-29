@@ -251,6 +251,17 @@ func ensureLine(config entity.Config, line entity.LineInFile) error {
 		}
 	}
 
+	if !line.RestoreCon {
+		cmds := []string{"restorecon %s", "chmod 0644 %s", "chown root:root %s"}
+		for _, cmd := range cmds {
+			cmd = fmt.Sprintf(cmd, target)
+			err = internal.MaybeRunWithSudo(cmd)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
 	return nil
 }
 

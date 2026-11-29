@@ -9,13 +9,14 @@ type Replacement struct {
 }
 
 type LineInFile struct {
-	Content  string        `yaml:"content"`
-	File     string        `yaml:"file"`
-	Lines    []string      `yaml:"lines"`
-	Name     string        `yaml:"name"`
-	Replace  []Replacement `yaml:"replace"`
-	RunAfter []Step        `yaml:"run_after"`
-	When     string        `yaml:"when"`
+	Content    string        `yaml:"content"`
+	File       string        `yaml:"file"`
+	Lines      []string      `yaml:"lines"`
+	Name       string        `yaml:"name"`
+	Replace    []Replacement `yaml:"replace"`
+	RestoreCon bool          `yaml:"restore_con"`
+	RunAfter   []Step        `yaml:"run_after"`
+	When       string        `yaml:"when"`
 }
 
 func (l LineInFile) RunWhen() string {
