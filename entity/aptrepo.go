@@ -171,9 +171,13 @@ func (a AptRepo) Install() error {
 
 	name := a.RepoName
 	repo := a.Repo
-	content := fmt.Sprintf("deb [arch=%s signed-by=%s] %s %s %s\n", architecture, keyRingFile,
-		repo, distribution, components)
-	repoFile := path.Join(sourcesDir, fmt.Sprintf("%s.list", name))
+	content := fmt.Sprintf(`Types: deb
+URIs: %s
+Suites: %s
+Components: %s
+Architectures: %s
+Signed-By: %s`, repo, distribution, components, architecture, keyRingFile)
+	repoFile := path.Join(sourcesDir, fmt.Sprintf("%s.sources", name))
 
 	_, err = internal.WriteContent(internal.ManagedFile{
 		Content: content,
