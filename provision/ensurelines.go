@@ -11,6 +11,7 @@ import (
 
 	mapset "github.com/deckarep/golang-set/v2"
 
+	"github.com/femnad/fup/common"
 	"github.com/femnad/fup/entity"
 	"github.com/femnad/fup/internal"
 	"github.com/femnad/fup/precheck/when"
@@ -251,8 +252,9 @@ func ensureLine(config entity.Config, line entity.LineInFile) error {
 		}
 	}
 
-	if !line.RestoreCon {
-		cmds := []string{"restorecon %s", "chmod 0644 %s", "chown root:root %s"}
+	restoreCon, err := common.Which("restorecon")
+	if !line.RestoreCon && err == nil {
+		cmds := []string{fmt.Sprintf("%s %%s", restoreCon), "chmod 0644 %s", "chown root:root %s"}
 		for _, cmd := range cmds {
 			cmd = fmt.Sprintf(cmd, target)
 			err = internal.MaybeRunWithSudo(cmd)
