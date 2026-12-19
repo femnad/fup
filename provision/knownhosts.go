@@ -13,8 +13,13 @@ import (
 
 const knownHostsFile = "~/.ssh/known_hosts"
 
-func addKnownHost(host string) error {
-	out, err := marecmd.RunFmtErr(marecmd.Input{Command: fmt.Sprintf("ssh-keyscan %s", host)})
+func addKnownHost(host entity.KnownHost) error {
+	maybePrefer := ""
+	if host.PreferIPv4 {
+		maybePrefer = "-4 "
+	}
+	out, err := marecmd.RunFmtErr(marecmd.Input{Command: fmt.Sprintf(
+		"ssh-keyscan %s%s", maybePrefer, host.Name)})
 	if err != nil {
 		return fmt.Errorf("error adding known host: %v", err)
 	}
@@ -31,7 +36,7 @@ func addKnownHost(host string) error {
 	return common.EnsureLinesInFile(knownHostsFile, hostKeys)
 }
 
-func addKnownHosts(hosts []string) error {
+func addKnownHosts(hosts []entity.KnownHost) error {
 	for _, host := range hosts {
 		err := addKnownHost(host)
 		if err != nil {

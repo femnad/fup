@@ -7,7 +7,7 @@ import (
 type Config struct {
 	Filename        string
 	Remote          bool
-	AcceptHostKeys  []string          `yaml:"host_key"`
+	AcceptHostKeys  []KnownHost       `yaml:"host_key"`
 	AptRepos        []AptRepo         `yaml:"apt_repo"`
 	Archives        []Archive         `yaml:"archive"`
 	Cargo           []CargoPkg        `yaml:"rust"`
