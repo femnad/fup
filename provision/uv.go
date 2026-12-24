@@ -45,12 +45,17 @@ func installTool(tool entity.UvTool) error {
 	}
 	name := tool.Name
 
+	pythonVersion := tool.PythonVersion
+	if pythonVersion != "" {
+		pythonVersion = fmt.Sprintf("--python %s ", pythonVersion)
+	}
+
 	_, err := common.Which(name)
 	if err == nil {
 		if version == defaultVersion {
 			return nil
 		}
-	
+
 		var installedVersion string
 		installedVersion, err = getToolVersion(name)
 		if err != nil {
@@ -63,7 +68,7 @@ func installTool(tool entity.UvTool) error {
 	}
 
 	internal.Logger.Debug().Str("tool", name).Str("version", version).Msg("Installing uv tool")
-	return cmd.RunErrOnly(cmd.Input{Command: fmt.Sprintf("uv tool install %s@%s", name, version)})
+	return cmd.RunErrOnly(cmd.Input{Command: fmt.Sprintf("uv tool install %s%s@%s", pythonVersion, name, version)})
 }
 
 func uvInstallTools(cfg entity.Config) error {
