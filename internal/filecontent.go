@@ -9,7 +9,6 @@ import (
 	"path"
 	"strconv"
 	"strings"
-	"syscall"
 
 	marecmd "github.com/femnad/mare/cmd"
 )
@@ -160,38 +159,6 @@ func getStatSum(f string) (statSum, error) {
 	return statSum{mode: int(mode), sha256sum: sum}, nil
 }
 
-func hasPerms(targetPath string) (bool, error) {
-	fi, err := os.Stat(targetPath)
-	if os.IsPermission(err) {
-		return false, err
-	} else if os.IsNotExist(err) {
-		if strings.HasSuffix(targetPath, "/") {
-			targetPath = targetPath[:len(targetPath)-1]
-		}
-		lastSlash := strings.LastIndex(targetPath, "/")
-		if lastSlash < 0 {
-			return false, fmt.Errorf("expected path %s to have at least one /", targetPath)
-		}
-		parent := targetPath[:lastSlash]
-		if parent == "" {
-			return false, nil
-		}
-		return hasPerms(parent)
-	}
-
-	stat, ok := fi.Sys().(*syscall.Stat_t)
-	if !ok {
-		return false, fmt.Errorf("error determining owner of %s", targetPath)
-	}
-
-	userId, err := GetCurrentUserId()
-	if err != nil {
-		return false, err
-	}
-
-	return stat.Uid == uint32(userId), nil
-}
-
 func IsHomePath(path string) bool {
 	home := os.Getenv("HOME")
 	return strings.HasPrefix(path, home)
@@ -269,46 +236,6 @@ func WriteContent(file ManagedFile) (bool, error) {
 		return changed, err
 	}
 
-	mv := fmt.Sprintf("mv %s %s", srcPath, target)
-
-	err = MaybeRunWithSudoForPath(mv, target)
-	if err != nil {
-		return changed, err
-	}
-	changed = true
-
-	if mode == 0 {
-		mode = defaultFileMode
-	}
-
-	currentMode := defaultFileMode
-	if noPermission {
-		currentMode = ss.mode
-	} else {
-		fi, statErr := os.Stat(target)
-		if statErr != nil {
-			return false, fmt.Errorf("unexpected stat error for %s: %v", target, statErr)
-		}
-		currentMode = int(fi.Mode())
-	}
-
-	if currentMode != mode || !dstExists {
-		err = Chmod(target, mode)
-		if err != nil {
-			return changed, err
-		}
-	}
-
-	if noPermission || !IsHomePath(target) {
-		chownCmd := fmt.Sprintf("chown %s:%s %s", rootUser, rootUser, target)
-		err = MaybeRunWithSudoForPath(chownCmd, target)
-		return changed, err
-	}
-
-	err = Chown(target, file.User, file.Group)
-	if err != nil {
-		return false, err
-	}
-
-	return true, nil
+	err = Move(srcPath, target, true, mode)
+	return changed, err
 }

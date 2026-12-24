@@ -71,7 +71,7 @@ func MaybeRunWithSudoForPath(cmdStr, targetPath string) error {
 	return err
 }
 
-func Move(src, dst string, setOwner bool) error {
+func Move(src, dst string, setOwner bool, mode int) error {
 	mv := fmt.Sprintf("mv %s %s", src, dst)
 	err := MaybeRunWithSudoForPath(mv, dst)
 	if err != nil {
@@ -85,6 +85,10 @@ func Move(src, dst string, setOwner bool) error {
 	err = Chown(dst, rootUser, rootUser)
 	if err != nil {
 		return err
+	}
+
+	if mode == 0 {
+		return nil
 	}
 
 	return Chmod(dst, defaultFileMode)

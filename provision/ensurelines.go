@@ -237,7 +237,7 @@ func ensureLine(config entity.Config, line entity.LineInFile) error {
 		return err
 	}
 
-	err = internal.Move(tmpPath, target, result.new)
+	err = internal.Move(tmpPath, target, result.new, 0)
 	if err != nil {
 		return fmt.Errorf("error renaming %s to %s: %v", tmpPath, target, err)
 	}
