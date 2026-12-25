@@ -24,7 +24,7 @@ func (Dnf) PkgExec() string {
 }
 
 func (Dnf) PkgInstallArgs() []string {
-	return []string{"-q"}
+	return []string{"-q", "--skip-unavailable"}
 }
 
 func (Dnf) PkgEnv() map[string]string {
