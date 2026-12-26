@@ -62,9 +62,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [ubuntu]
+        image: [ubuntu-2610]
     container:
-      image: femnad/fup:${{ matrix.image }}-ci
+      image: femnad/fup:${{ matrix.image }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
