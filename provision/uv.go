@@ -98,6 +98,10 @@ func getInstalledUvPython() (*map[string]bool, error) {
 
 		exe := fields[len(fields)-1]
 		foundExe := pythonExecutable.FindStringSubmatch(exe)
+		if foundExe == nil {
+			continue
+		}
+
 		if len(foundExe) == 2 {
 			installed[foundExe[1]] = true
 		}
