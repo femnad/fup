@@ -2,6 +2,7 @@ package internal
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"path"
 
@@ -71,7 +72,43 @@ func MaybeRunWithSudoForPath(cmdStr, targetPath string) error {
 	return err
 }
 
+func move(src, dst string) error {
+	dstParent := path.Dir(dst)
+	err := EnsureDirExists(dstParent)
+	if err != nil {
+		return err
+	}
+
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+
+	info, err := in.Stat()
+	if err != nil {
+		return err
+	}
+
+	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, info.Mode().Perm())
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+
+	_, err = io.Copy(out, in)
+	if err != nil {
+		return err
+	}
+
+	return os.Remove(src)
+}
+
 func Move(src, dst string, setOwner bool, mode int) error {
+	if IsHomePath(dst) {
+		return move(src, dst)
+	}
+
 	mv := fmt.Sprintf("mv %s %s", src, dst)
 	err := MaybeRunWithSudoForPath(mv, dst)
 	if err != nil {
