@@ -4,12 +4,18 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"os/exec"
+	"regexp"
 	"strings"
 
 	"github.com/femnad/fup/common"
 	"github.com/femnad/fup/entity"
 	"github.com/femnad/fup/internal"
 	"github.com/femnad/mare/cmd"
+)
+
+var (
+	pythonExecutable = regexp.MustCompile(`python(3\.[0-9]+)$`)
 )
 
 func getToolVersion(tool string) (string, error) {
@@ -71,10 +77,71 @@ func installTool(tool entity.UvTool) error {
 	return cmd.RunErrOnly(cmd.Input{Command: fmt.Sprintf("uv tool install %s%s@%s", pythonVersion, name, version)})
 }
 
+func getInstalledUvPython() (*map[string]bool, error) {
+	installed := make(map[string]bool)
+
+	uvCmd := exec.Command("uv", "python", "list")
+	stdout, err := uvCmd.StdoutPipe()
+	if err != nil {
+		return nil, err
+	}
+
+	err = uvCmd.Start()
+	if err != nil {
+		return nil, err
+	}
+
+	scanner := bufio.NewScanner(stdout)
+	for scanner.Scan() {
+		line := scanner.Text()
+		fields := strings.Fields(line)
+
+		exe := fields[len(fields)-1]
+		foundExe := pythonExecutable.FindAllString(exe, -1)
+		if len(foundExe) == 1 {
+			installed[foundExe[0]] = true
+		}
+	}
+	err = scanner.Err()
+	if err != nil {
+		return nil, err
+	}
+
+	err = uvCmd.Wait()
+	if err != nil {
+		return nil, err
+	}
+
+	return &installed, nil
+}
+
 func uvInstallTools(cfg entity.Config) error {
 	var errs []error
+	var err error
+	var haveVersions *map[string]bool
+
 	for _, tool := range cfg.UvTools {
-		err := installTool(tool)
+		needsPython := tool.PythonVersion
+		if needsPython != "" {
+			if haveVersions == nil {
+				haveVersions, err = getInstalledUvPython()
+				if err != nil {
+					return err
+				}
+			}
+
+			installed, known := (*haveVersions)[needsPython]
+			if !known || !installed {
+				internal.Logger.Debug().Str("version", needsPython).Msg("Installing uv python")
+				in := cmd.Input{Command: fmt.Sprintf("uv python install %s", needsPython)}
+				_, err = cmd.RunFmtErr(in)
+				if err != nil {
+					return err
+				}
+			}
+		}
+
+		err = installTool(tool)
 		if err != nil {
 			errs = append(errs, err)
 		}
