@@ -97,9 +97,9 @@ func getInstalledUvPython() (*map[string]bool, error) {
 		fields := strings.Fields(line)
 
 		exe := fields[len(fields)-1]
-		foundExe := pythonExecutable.FindAllString(exe, -1)
-		if len(foundExe) == 1 {
-			installed[foundExe[0]] = true
+		foundExe := pythonExecutable.FindStringSubmatch(exe)
+		if len(foundExe) == 2 {
+			installed[foundExe[1]] = true
 		}
 	}
 	err = scanner.Err()
