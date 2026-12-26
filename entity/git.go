@@ -186,7 +186,7 @@ func CloneUnderPath(repo Repo, pathOverride string, settings settings.Settings) 
 	}
 	cloneDir = internal.ExpandUser(cloneDir)
 
-	_, err = os.Stat(cloneDir)
+	err = internal.EnsureDirExists(cloneDir)
 	if err == nil {
 		return nil
 	}

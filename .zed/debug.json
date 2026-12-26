@@ -1,0 +1,11 @@
+[
+  {
+    "label": "Debug: clone",
+    "adapter": "Delve",
+    "request": "launch",
+    "mode": "debug",
+    "program": ".",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "args": ["apply", "--file", "contrib/repo.yml", "-p", "clone"]
+  }
+]
