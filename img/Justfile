@@ -1,0 +1,5 @@
+push:
+    podman image build -f Dockerfile.fedora -t docker.io/femnad/fup:fedora-45
+    podman image push docker.io/femnad/fup:fedora-45
+    podman image build -f Dockerfile.ubuntu -t docker.io/femnad/fup:ubuntu-2610
+    podman image push docker.io/femnad/fup:ubuntu-2610
