@@ -125,8 +125,8 @@ func Move(src, dst string, setOwner bool, mode int) error {
 	}
 
 	if mode == 0 {
-		return nil
+		return Chmod(dst, defaultFileMode)
 	}
 
-	return Chmod(dst, defaultFileMode)
+	return Chmod(dst, mode)
 }

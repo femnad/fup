@@ -41,6 +41,8 @@ func amendEnv(s settings.Settings, input marecmd.Input) marecmd.Input {
 
 func Cmd(s settings.Settings, input marecmd.Input) (marecmd.Output, error) {
 	input = amendEnv(s, input)
-	internal.MaybeWarnPasswordRequired(input.Command)
+	if input.Sudo {
+		internal.MaybeWarnPasswordRequired(input.Command)
+	}
 	return marecmd.RunFmtErr(input)
 }
