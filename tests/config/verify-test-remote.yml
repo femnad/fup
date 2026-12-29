@@ -1,5 +1,4 @@
 executables:
-  - docker
   - nvim
 
 paths:

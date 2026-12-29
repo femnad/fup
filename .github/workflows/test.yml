@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [ubuntu]
+        image: [fedora-45]
     container:
       image: femnad/fup:${{ matrix.image }}-ci
 

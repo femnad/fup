@@ -5,17 +5,9 @@ settings:
   versions:
     chezmoi: 2.42.2
 
-apt_repo:
-  - when: os "ubuntu"
-    gpg_key: https://download.docker.com/linux/ubuntu/gpg
-    name: docker
-    repo: https://download.docker.com/linux/ubuntu
-
 package:
   - pkg:
-    - docker-ce
     - neovim
-    when: pkg "apt"
 
 release:
   - url: https://github.com/twpayne/chezmoi/releases/download/v${version}/chezmoi_${version}_linux_amd64.tar.gz
@@ -35,10 +27,3 @@ task:
           path: ~/.local/share
       - name: cmd
         cmd: ~/.local/bin/chezmoi apply --force
-
-template:
-  - src: unattended-upgrades.conf
-    dest: /etc/apt/apt.conf.d/50unattended-upgrades
-    when: os "ubuntu"
-
-line:
