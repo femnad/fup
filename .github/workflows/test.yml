@@ -42,6 +42,7 @@ jobs:
 
       - name: Setup container
         run: |
+          export CGO_ENABLED=0
           # https://github.com/golang/go/issues/53532
           go install -buildvcs=false
           cd cmd
@@ -62,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [ubuntu-2610]
+        image: [fedora-45]
     container:
       image: femnad/fup:${{ matrix.image }}
 
