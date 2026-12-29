@@ -80,10 +80,15 @@ func ensure(file string, tmpFile *os.File, line entity.LineInFile) (result ensur
 			}
 			lineIdx++
 
-			_, err = tmpFile.WriteString(fmt.Sprintf("%s\n", current))
+			_, err = fmt.Fprintf(tmpFile, "%s\n", current)
 			if err != nil {
 				return result, err
 			}
+		}
+
+		err = scanner.Err()
+		if err != nil {
+			return result, err
 		}
 
 	}
@@ -93,7 +98,7 @@ func ensure(file string, tmpFile *os.File, line entity.LineInFile) (result ensur
 	}
 
 	newLines.Each(func(l string) bool {
-		_, err = tmpFile.WriteString(fmt.Sprintf("%s\n", l))
+		_, err = fmt.Fprintf(tmpFile, "%s\n", l)
 		return err != nil
 	})
 	if newLines.Cardinality() > 0 && err != nil {
@@ -102,7 +107,7 @@ func ensure(file string, tmpFile *os.File, line entity.LineInFile) (result ensur
 
 	if !contentPresent {
 		for _, l := range contentLines {
-			_, err = tmpFile.WriteString(fmt.Sprintf("%s\n", l))
+			_, err = fmt.Fprintf(tmpFile, "%s\n", l)
 			if err != nil {
 				return result, fmt.Errorf("error ensuring content in file %s", file)
 			}
@@ -180,6 +185,11 @@ func replace(file string, tmpFile *os.File, line entity.LineInFile) (result ensu
 		if err != nil {
 			return
 		}
+	}
+
+	err = scanner.Err()
+	if err != nil {
+		return result, err
 	}
 
 	for _, replacement := range replacements {
