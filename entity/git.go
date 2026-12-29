@@ -112,7 +112,8 @@ func getRef(repo Repo) string {
 }
 
 func clone(repo Repo, repoUrl cloneRef, cloneDir string) error {
-	_, err := os.Stat(cloneDir)
+	gitDir := path.Join(cloneDir, ".git")
+	_, err := os.Stat(gitDir)
 	if err == nil {
 		return update(repo, cloneDir)
 	} else if !os.IsNotExist(err) {
@@ -187,7 +188,7 @@ func CloneUnderPath(repo Repo, pathOverride string, settings settings.Settings) 
 	cloneDir = internal.ExpandUser(cloneDir)
 
 	err = internal.EnsureDirExists(cloneDir)
-	if err == nil {
+	if err != nil {
 		return nil
 	}
 

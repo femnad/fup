@@ -9,7 +9,7 @@ import (
 	marecmd "github.com/femnad/mare/cmd"
 )
 
-func maybeWarnPasswordRequired(cmdStr string) {
+func MaybeWarnPasswordRequired(cmdStr string) {
 	out, _ := marecmd.Run(marecmd.Input{Command: "sudo -Nnv"})
 	if out.Code == 0 {
 		return
@@ -41,7 +41,7 @@ func MaybeRunWithSudo(cmdStr string) error {
 	}
 
 	if !isRoot {
-		maybeWarnPasswordRequired(cmdStr)
+		MaybeWarnPasswordRequired(cmdStr)
 	}
 
 	cmd := marecmd.Input{Command: cmdStr, Sudo: !isRoot}
@@ -64,7 +64,7 @@ func MaybeRunWithSudoForPath(cmdStr, targetPath string) error {
 	}
 
 	if needsSudo {
-		maybeWarnPasswordRequired(cmdStr)
+		MaybeWarnPasswordRequired(cmdStr)
 	}
 
 	cmd := marecmd.Input{Command: cmdStr, Sudo: needsSudo}

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/femnad/fup/internal"
 	"github.com/femnad/fup/settings"
 	"github.com/femnad/mare"
 	marecmd "github.com/femnad/mare/cmd"
@@ -40,5 +41,6 @@ func amendEnv(s settings.Settings, input marecmd.Input) marecmd.Input {
 
 func Cmd(s settings.Settings, input marecmd.Input) (marecmd.Output, error) {
 	input = amendEnv(s, input)
+	internal.MaybeWarnPasswordRequired(input.Command)
 	return marecmd.RunFmtErr(input)
 }
