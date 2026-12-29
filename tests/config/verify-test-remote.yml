@@ -11,10 +11,3 @@ paths:
   - path: ~/.local/bin/chezmoi
     type: symlink
     target: ${release_dir}/chezmoi/chezmoi
-
-file_content:
-  - path: /etc/apt/apt.conf.d/50unattended-upgrades
-    content: |
-      Unattended-Upgrade::MinimalSteps "false";
-
-      Unattended-Upgrade::OnlyOnACPower "false";
